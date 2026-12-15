@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Environment check: GPU, RAM, disk, model, server, CTF tools.
 set -uo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 # shellcheck disable=SC1091
 source ./config.env
 

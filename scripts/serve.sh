@@ -3,7 +3,7 @@
 #   ./serve.sh          # foreground (ctrl-c stops)
 #   ./serve.sh --bg     # background
 set -uo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 # shellcheck disable=SC1091
 source ./config.env
 

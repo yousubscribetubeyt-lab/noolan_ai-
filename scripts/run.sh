@@ -4,7 +4,7 @@
 #   ./run.sh --task "recover the flag from chall.png"
 #   ./run.sh --task-file work/c1/README.txt --category rev --steps 40 --verbose
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 # shellcheck disable=SC1091
 source ./config.env
 

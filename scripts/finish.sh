@@ -2,7 +2,7 @@
 # Wait for the download to finish, then do everything that needs the model:
 # ollama import -> serve -> probe -> demo solve.  Writes logs/finish.log.
 set -uo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 # shellcheck disable=SC1091
 source ./config.env
 
@@ -31,7 +31,7 @@ printf 'FROM %s\nPARAMETER num_ctx %s\nPARAMETER temperature 0.2\n' \
 "$OLLAMA_BIN" create "$LLM_MODEL" -f models/Modelfile || { log "ollama create FAILED"; exit 1; }
 
 log "serving + warming"
-./serve.sh --bg || { log "serve failed"; exit 1; }
+./scripts/serve.sh --bg || { log "serve failed"; exit 1; }
 
 log "probing model (refusal / format / hallucination)"
 LLM_BASE="$LLM_BASE" LLM_MODEL="$LLM_MODEL" ./.venv/bin/python agent/probe.py \
@@ -39,7 +39,7 @@ LLM_BASE="$LLM_BASE" LLM_MODEL="$LLM_MODEL" ./.venv/bin/python agent/probe.py \
 tail -6 logs/probe.log
 
 log "demo solve"
-CTF_WORK=work/demo ./run.sh --task "Recover the flag from the files here." --steps 15 \
+CTF_WORK=work/demo ./scripts/run.sh --task "Recover the flag from the files here." --steps 15 \
   > logs/demo_run.log 2>&1
 tail -8 logs/demo_run.log
 log "flag: $(cat work/demo/flag.txt 2>/dev/null || echo NONE)"

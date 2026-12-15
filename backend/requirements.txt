@@ -1,0 +1,9 @@
+# Backend HTTP/SSE API (installed into the project .venv by scripts/setup.sh)
+fastapi>=0.168
+uvicorn[standard]>=0.57
+python-multipart>=0.0.20
+httpx>=0.29
+requests>=2.32
+
+# Optional extras used by the agent tools when present:
+#   ddgs, trafilatura, yara-python, pwntools, z3-solver, pycryptodome

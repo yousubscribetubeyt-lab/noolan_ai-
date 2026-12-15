@@ -12,6 +12,7 @@ chk() { if eval "$1"; then echo "   ok   $2"; else echo "   FAIL $2"; fail=$((fa
 
 say "1. syntax"
 $PY -m py_compile agent/agent.py agent/probe.py tests/mock_server.py tests/make_challenge.py \
+  $(find backend -name '*.py') \
   && echo "   ok   compile" || { echo "   FAIL compile"; exit 1; }
 
 say "2. demo challenge"
@@ -44,6 +45,16 @@ LLM_BASE="http://127.0.0.1:$PORT/v1" LLM_MODEL=mock CTF_WORK=work/demo \
 grep -q "SOLVED" logs/selftest.log && echo "   ok   loop reached submit_flag" \
   || { echo "   FAIL loop (see logs/selftest.log)"; fail=$((fail+1)); }
 chk '[ -f work/demo/flag.txt ] && grep -q "picoCTF{" work/demo/flag.txt' "flag written to work/demo/flag.txt"
+
+say "6. backend API (fastapi, mock model)"
+if $PY -c "import fastapi" >/dev/null 2>&1; then
+  PYTHONPATH=backend $PY -m unittest discover -s backend/tests -p 'test_*.py' \
+    > logs/backend_test.log 2>&1 \
+    && echo "   ok   backend endpoints + SSE" \
+    || { echo "   FAIL backend (see logs/backend_test.log)"; fail=$((fail+1)); }
+else
+  echo "   skip fastapi not installed"
+fi
 
 echo
 [ "$fail" -eq 0 ] && echo "ALL TESTS PASSED" || echo "$fail TEST(S) FAILED"

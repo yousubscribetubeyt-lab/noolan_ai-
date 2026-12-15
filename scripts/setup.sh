@@ -2,7 +2,7 @@
 # NOOLAN setup — installs deps, downloads the abliterated model, registers it
 # with Ollama. Re-runnable; resumes partial downloads.
 set -uo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 mkdir -p models work logs
 # shellcheck disable=SC1091
 source ./config.env
@@ -56,6 +56,15 @@ if ! ./.venv/bin/python -c "import filebytes" >/dev/null 2>&1; then
 fi
 
 ./.venv/bin/pip install -q pwntools z3-solver pycryptodome capstone ropper pyelftools
+./.venv/bin/pip install -q -r backend/requirements.txt
+
+# ---------------------------------------------------------------- 2b. frontend
+if command -v npm >/dev/null; then
+  log "frontend packages (npm)"
+  ( cd frontend && npm install --no-audit --no-fund >/dev/null )
+else
+  log "npm not found — the web UI will not build (the CLI agent still works)"
+fi
 
 # ---------------------------------------------------------------- 3. model download
 GGUF="models/qwen3-coder-30b-abliterated-${QUANT}.gguf"
@@ -114,5 +123,5 @@ fi
 
 # ---------------------------------------------------------------- 5. verify
 log "running doctor"
-./doctor.sh || true
-log "done.  next:  ./serve.sh   then   ./run.sh --offline   then   ./run.sh --task '...'"
+./scripts/doctor.sh || true
+log "done.  next:  ./scripts/serve.sh   then   ./scripts/run.sh --offline   then   ./scripts/run.sh --task '...'"
