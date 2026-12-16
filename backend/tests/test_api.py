@@ -60,7 +60,11 @@ threading.Thread(target=_mock.serve_forever, daemon=True).start()
 from fastapi.testclient import TestClient  # noqa: E402
 
 from noolan_server.main import app  # noqa: E402
-from noolan_server.sandbox import ToolContext, execute_tool  # noqa: E402
+from noolan_server.sandbox import (  # noqa: E402
+    ToolContext,
+    execute_tool,
+    parse_text_tool_call,
+)
 
 
 class ApiTest(unittest.TestCase):
@@ -155,6 +159,14 @@ class ApiTest(unittest.TestCase):
         code, _ = execute_tool("submit_flag", {"flag": "picoCTF{real}"}, ctx)
         self.assertEqual(code, 0)
         self.assertEqual(ctx.flag, "picoCTF{real}")
+
+    def test_agent_text_command_fallback(self):
+        bash_call = parse_text_tool_call(
+            "STEP 1\nHYPOTHESIS: inspect files\nCOMMAND:\n```bash\necho noolan\n```"
+        )
+        self.assertIsNotNone(bash_call)
+        self.assertEqual(bash_call["function"]["name"], "bash")
+        self.assertEqual(json.loads(bash_call["function"]["arguments"])["command"], "echo noolan")
 
 
 if __name__ == "__main__":

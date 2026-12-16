@@ -518,7 +518,7 @@ export const NoolanProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         messages: [],
         pinned: false,
         projectId: options?.projectId ?? null,
-        reasoningMode: options?.reasoningMode ?? 'auto',
+        reasoningMode: options?.reasoningMode ?? 'agent',
         createdAt: now,
         updatedAt: now,
       };

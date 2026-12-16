@@ -16,25 +16,6 @@ import { NooRobot } from '../components/NooRobot';
 import { useNoolan } from '../context/NoolanContext';
 import type { Attachment, ReasoningMode, RobotState } from '../types/noolan';
 
-const SUGGESTIONS = [
-  {
-    title: 'Express SSE Proxy',
-    prompt: 'Write a clean TypeScript Express endpoint that streams model responses over SSE and cleans up on client abort.',
-  },
-  {
-    title: 'Three.js Shader Card',
-    prompt: 'Create a self-contained HTML + CSS animated terminal dashboard widget I can preview immediately.',
-  },
-  {
-    title: 'React Ref Animation',
-    prompt: 'Explain how to update card 3D tilt and cursor spotlight at 60fps using refs and requestAnimationFrame without React re-renders.',
-  },
-  {
-    title: 'SQL Index Strategy',
-    prompt: 'Show how to design composite indexes in PostgreSQL for multi-tenant chat threads ordered by updated_at.',
-  },
-];
-
 export const NewChatPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -44,7 +25,7 @@ export const NewChatPage: React.FC = () => {
   const initialProjectId = searchParams.get('projectId') || '';
 
   const [input, setInput] = useState(initialPrompt);
-  const [reasoningMode, setReasoningMode] = useState<ReasoningMode>('auto');
+  const [reasoningMode, setReasoningMode] = useState<ReasoningMode>('agent');
   const [selectedProjectId, setSelectedProjectId] = useState<string>(initialProjectId);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [attachMenuOpen, setAttachMenuOpen] = useState(false);
@@ -350,22 +331,6 @@ export const NewChatPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Prompt Suggestions */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {SUGGESTIONS.map((item) => (
-              <button
-                key={item.title}
-                type="button"
-                onClick={() => void handleSubmit(item.prompt)}
-                className="text-left p-3.5 bg-[#111821] hover:bg-[#0D2621] border border-[#1F2937] hover:border-[#00FF9C]/40 rounded-[4px] transition-colors space-y-1"
-              >
-                <div className="font-mono text-xs font-semibold text-[#00FF9C]">
-                  {item.title}
-                </div>
-                <p className="text-xs text-[#9CA3AF] line-clamp-2">{item.prompt}</p>
-              </button>
-            ))}
-          </div>
         </div>
       </div>
     </AppShell>

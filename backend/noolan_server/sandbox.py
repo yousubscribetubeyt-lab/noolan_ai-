@@ -5,6 +5,7 @@ Everything is confined to ``settings.sandbox`` (``work/`` by default).
 from __future__ import annotations
 
 import html
+import json
 import os
 import re
 import signal
@@ -285,6 +286,35 @@ def parse_text_tool_call(text: str) -> dict | None:
         r'\{\s*"name"\s*:\s*"(\w+)"\s*,\s*"arguments"\s*:\s*(\{.*?\})\s*\}', text, re.S
     )
     if not match:
+        command = re.search(
+            r"COMMAND:\s*```(?:bash|sh|shell)?\s*\n?(.*?)\n?```",
+            text,
+            re.I | re.S,
+        )
+        if command:
+            return {
+                "id": "txt",
+                "type": "function",
+                "function": {
+                    "name": "bash",
+                    "arguments": json.dumps({"command": command.group(1).strip()}),
+                },
+            }
+
+        python_code = re.search(
+            r"```(?:python|py)\s*\n?(.*?)\n?```",
+            text,
+            re.I | re.S,
+        )
+        if python_code:
+            return {
+                "id": "txt",
+                "type": "function",
+                "function": {
+                    "name": "python",
+                    "arguments": json.dumps({"code": python_code.group(1).strip()}),
+                },
+            }
         return None
     return {
         "id": "txt",

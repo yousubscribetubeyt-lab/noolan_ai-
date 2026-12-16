@@ -239,10 +239,31 @@ def parse_text_tool_call(text: str):
     if not text:
         return None
     m = re.search(r'\{\s*"name"\s*:\s*"(\w+)"\s*,\s*"arguments"\s*:\s*(\{.*?\})\s*\}', text, re.S)
-    if not m:
-        return None
-    return {"id": "txt", "type": "function",
-            "function": {"name": m.group(1), "arguments": m.group(2)}}
+    if m:
+        return {"id": "txt", "type": "function",
+                "function": {"name": m.group(1), "arguments": m.group(2)}}
+
+    # Last-resort compatibility for models that emit a command instead of a tool call.
+    command = re.search(
+        r"COMMAND:\s*```(?:bash|sh|shell)?\s*\n?(.*?)\n?```",
+        text,
+        re.I | re.S,
+    )
+    if command:
+        return {"id": "txt", "type": "function",
+                "function": {"name": "bash",
+                             "arguments": json.dumps({"command": command.group(1).strip()})}}
+
+    python_code = re.search(
+        r"```(?:python|py)\s*\n?(.*?)\n?```",
+        text,
+        re.I | re.S,
+    )
+    if python_code:
+        return {"id": "txt", "type": "function",
+                "function": {"name": "python",
+                             "arguments": json.dumps({"code": python_code.group(1).strip()})}}
+    return None
 
 
 def compact(messages, keep_recent=10, keep_chars=500):
